@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WickFill H1 Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: MT5-style terminal panel — header strip, left stat rail, right P/L calendar, footer account bar */
+:root{
+  --bg:#070b12; --panel:#0d1520; --panel-2:#121d2b; --line:#22344a; --line-soft:#182638;
+  --fg:#e6eef7; --muted:#8195ab; --dim:#56697f;
+  --accent:#4fd2e8; --gold:#d9b25a;
+  --up:#62d98a; --up-bg:rgba(98,217,138,.12); --down:#ff6b6b; --down-bg:rgba(255,107,107,.13);
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --scale:1;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:calc(14px * var(--scale));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+
+.app{max-width:1080px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#101b29,var(--panel))}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:9px;background:#1a2433;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.brand h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.6em;letter-spacing:.04em;line-height:1}
+.brand h1 b{color:var(--accent);font-weight:700}
+.brand small{display:block;color:var(--muted);font-size:.78em;letter-spacing:.08em;margin-top:4px}
+.acct{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid rgba(98,217,138,.35);background:var(--up-bg);border-radius:8px}
+.acct strong{font-family:var(--f-display);color:var(--up);letter-spacing:.06em}
+.acct span{color:var(--muted);font-size:.82em}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sz{font-family:var(--f-display);font-weight:600;color:var(--muted);padding:4px 8px;border-radius:6px}
+.sz:hover{color:var(--fg);background:var(--panel-2)}
+.status{display:flex;align-items:center;gap:7px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em;font-size:.85em;
+  padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.status i{animation:none}}
+.sample{font-size:.72em;letter-spacing:.1em;color:var(--gold);border:1px dashed rgba(217,178,90,.5);border-radius:5px;padding:3px 7px}
+
+/* body grid */
+.main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;padding:14px}
+.rail{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;min-width:0}
+.lbl{font-size:.74em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.month-pl{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px}
+.month-pl .big{font-family:var(--f-num);font-weight:700;font-size:2.4em;line-height:1}
+.month-pl .pct{font-family:var(--f-num);font-weight:500}
+.bar{height:5px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--up)}
+.sub{color:var(--muted);font-size:.82em;margin-top:7px}
+
+.bal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:flex;gap:2px;background:var(--bg);border-radius:6px;padding:2px}
+.seg button{font-family:var(--f-display);font-weight:600;font-size:.78em;letter-spacing:.06em;padding:4px 9px;border-radius:5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#06222a}
+#chart{display:block;width:100%;height:auto;margin-top:8px}
+.chart-foot{display:flex;justify-content:space-between;font-size:.78em;color:var(--muted);margin-top:4px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile .v{font-family:var(--f-num);font-weight:700;font-size:1.35em;margin-top:4px}
+.tile .n{color:var(--muted);font-size:.75em;margin-top:2px}
+.risk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.slots{display:flex;gap:4px}
+.slots i{width:22px;height:6px;border-radius:2px;background:var(--line)}
+.slots i.on{background:var(--gold)}
+
+/* calendar */
+.cal{display:flex;flex-direction:column;gap:10px}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cal-head h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.6em;letter-spacing:.02em;flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.nav{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;flex:none}
+.nav:hover{color:var(--fg);border-color:var(--accent)}
+.cal-sum{color:var(--muted);font-size:.88em}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.9fr);gap:6px}
+.dow{font-size:.72em;letter-spacing:.1em;color:var(--dim);text-align:center}
+.dow.wk{color:var(--accent)}
+.day{min-height:72px;border:1px solid var(--line-soft);border-radius:7px;background:var(--panel);padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.day.out{background:transparent;border-color:transparent}
+.day .d{color:var(--muted);font-size:.82em}
+.day .p{font-family:var(--f-num);font-weight:700;font-size:1.05em}
+.day .t{color:var(--muted);font-size:.7em}
+.day.win{background:var(--up-bg);border-color:rgba(98,217,138,.3)}
+.day.loss{background:var(--down-bg);border-color:rgba(255,107,107,.3)}
+.day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.day.future .d{color:var(--dim)}
+.wkcell{border-left:2px solid var(--line);padding:6px 8px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.wkcell .p{font-family:var(--f-num);font-weight:700;font-size:1.1em}
+.wkcell .t{color:var(--muted);font-size:.7em}
+
+.years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mtile{text-align:left;border:1px solid var(--line-soft);border-radius:7px;background:var(--panel);padding:10px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between}
+.mtile:hover{border-color:var(--accent)}
+.mtile .m{font-family:var(--f-display);font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.mtile .p{font-family:var(--f-num);font-weight:700}
+.mtile .t{color:var(--muted);font-size:.72em}
+
+.stats{width:100%;border-collapse:collapse}
+.stats th,.stats td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:right}
+.stats th:first-child,.stats td:first-child{text-align:left;color:var(--muted)}
+.stats thead th{font-size:.74em;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.stats td{font-family:var(--f-num)}
+.stats td:first-child{font-family:var(--f-body)}
+
+/* footer */
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:11px 18px;border-top:1px solid var(--line-soft);background:#0a111b;color:var(--muted);font-size:.88em}
+.foot b{color:var(--fg);font-family:var(--f-num);font-weight:500;margin-left:4px}
+.foot .ver{margin-left:auto;color:var(--dim);font-size:.85em}
+
+@media (max-width:820px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .rail{order:2}
+}
+@media (max-width:520px){
+  .acct span{display:none}
+  .top-right{margin-left:0}
+  .day{min-height:56px;padding:5px}
+  .day .t,.wkcell .t{display:none}
+  .day .p{font-size:.8em}
+  .wkcell{padding:4px}
+  .wkcell .p{font-size:.85em}
+  .years{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .month-pl .big{font-size:2em}
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28"><rect x="12" y="3" width="4" height="22" rx="1" fill="#56697f"/><rect x="8" y="9" width="12" height="10" rx="1.5" fill="#d9b25a"/><rect x="8" y="9" width="12" height="3" rx="1.5" fill="#f0d48a"/></svg>
+      </div>
+      <div>
+        <h1>WICKFILL <b>H1</b></h1>
+        <small>XAUUSD · H1 · GOLD US DOLLAR</small>
+      </div>
+    </div>
+    <div class="acct" title="Account type">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#62d98a"/><path d="M4.5 8.2l2.2 2.2 4.6-4.8" stroke="#0d1520" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>DEMO ACCOUNT</strong><span>trading allowed on demo</span>
+    </div>
+    <div class="top-right">
+      <span class="sample">SAMPLE DATA</span>
+      <button class="sz" id="szDown" aria-label="Smaller text">A−</button>
+      <button class="sz" id="szUp" aria-label="Larger text">A+</button>
+      <span class="status" id="status"><i></i>RESTING</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="rail">
+      <section class="card">
+        <div class="lbl" id="mLbl">This month</div>
+        <div class="month-pl"><span class="big num" id="mPL"></span><span class="pct" id="mPct"></span></div>
+        <div class="bar"><span id="mBar"></span></div>
+        <div class="sub" id="mSub"></div>
+      </section>
+
+      <section class="card">
+        <div class="bal-head">
+          <span class="lbl">Balance</span>
+          <div class="seg" role="group" aria-label="Balance range">
+            <button data-r="7">WEEK</button><button data-r="30">MONTH</button><button data-r="90" aria-pressed="true">90 D</button>
+          </div>
+        </div>
+        <svg id="chart" viewBox="0 0 300 110" role="img" aria-label="Balance chart"></svg>
+        <div class="chart-foot"><span id="cStart"></span><span class="num" id="cChg"></span></div>
+      </section>
+
+      <div class="tiles">
+        <section class="card tile"><div class="lbl">Today</div><div class="v" id="tToday"></div><div class="n" id="tTodayN"></div></section>
+        <section class="card tile"><div class="lbl">Open result</div><div class="v flat">0.00</div><div class="n">0 open trades</div></section>
+        <section class="card tile"><div class="lbl">Since install</div><div class="v" id="tSince"></div><div class="n" id="tSinceN"></div></section>
+        <section class="card tile"><div class="lbl">Max drawdown</div><div class="v" id="tDD"></div><div class="n">this EA</div></section>
+      </div>
+
+      <section class="card">
+        <div class="lbl">Risk in use</div>
+        <div class="risk-row">
+          <span class="num" style="font-weight:700;font-size:1.35em">0.0%</span>
+          <span class="slots" aria-label="0 of 5 slots used"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="sub">0 of 5 slots · waiting for setup</div>
+      </section>
+    </aside>
+
+    <section class="card cal">
+      <div class="cal-head">
+        <h2><button class="nav" id="prev" aria-label="Previous">‹</button><span id="calTitle"></span><button class="nav" id="next" aria-label="Next">›</button></h2>
+        <div class="seg" role="group" aria-label="Calendar view">
+          <button data-v="month" aria-pressed="true">MONTH</button><button data-v="year">YEAR</button><button data-v="stats">STATS</button>
+        </div>
+      </div>
+      <div class="cal-sum" id="calSum"></div>
+      <div id="calBody"></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Balance<b id="fBal"></b></span>
+    <span>Equity<b id="fEq"></b></span>
+    <span>Spread<b>0.11</b></span>
+    <span>Hedging account</span>
+    <span>Server<b id="fClock"></b></span>
+    <span class="ver">v1.0 · magic 240611</span>
+  </footer>
+</div>
+
+<script>
+// ---------- sample data (deterministic) ----------
+const TODAY = new Date(2026, 11, 4);
+const INSTALL = new Date(2026, 8, 1);
+const END_BAL = 1018.14;
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const key = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const fmt = (v, sign=true) => (sign && v > 0 ? "+" : "") + v.toFixed(2);
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "flat";
+
+let seed = 7;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const days = {}; // key -> array of trade pnl
+for (let d = new Date(INSTALL); d < new Date(2026, 11, 1); d.setDate(d.getDate()+1)) {
+  const wd = d.getDay(); if (wd === 0 || wd === 6) continue;
+  if (rnd() < 0.35) continue;
+  const n = 1 + Math.floor(rnd()*4), t = [];
+  for (let i = 0; i < n; i++) t.push(+(rnd() < 0.6 ? 0.4 + rnd()*1.8 : -(0.4 + rnd()*1.9)).toFixed(2));
+  days[key(d)] = t;
+}
+days["2026-12-01"] = [0.49];
+days["2026-12-02"] = [-0.9,-0.75,0.4,-1.1,-0.62,-0.85,0.3,-0.7,-0.8,-0.8];
+
+const sum = a => a.reduce((s,x) => s+x, 0);
+const dayPL = k => days[k] ? sum(days[k]) : 0;
+const allTrades = Object.values(days).flat();
+const START_BAL = END_BAL - sum(allTrades);
+
+// daily balance series from install to today
+const series = [];
+{ let b = START_BAL;
+  for (let d = new Date(INSTALL); d <= TODAY; d.setDate(d.getDate()+1)) { b += dayPL(key(d)); series.push({ d: new Date(d), b }); } }
+
+function monthDays(y, m) { return Object.keys(days).filter(k => k.startsWith(y + "-" + String(m+1).padStart(2,"0"))); }
+function statsFor(keys) {
+  const t = keys.flatMap(k => days[k]);
+  const wins = t.filter(x => x > 0), losses = t.filter(x => x < 0);
+  const dpl = keys.map(dayPL);
+  return {
+    pl: sum(t), n: t.length, days: keys.length, profitDays: dpl.filter(x => x > 0).length,
+    win: t.length ? wins.length / t.length : 0,
+    pf: losses.length ? sum(wins) / -sum(losses) : (wins.length ? Infinity : 0),
+    avgW: wins.length ? sum(wins)/wins.length : 0, avgL: losses.length ? sum(losses)/losses.length : 0,
+    best: dpl.length ? Math.max(...dpl) : 0, worst: dpl.length ? Math.min(...dpl) : 0,
+    exp: t.length ? sum(t)/t.length : 0,
+  };
+}
+
+// ---------- left rail ----------
+function renderRail() {
+  const k = monthDays(2026, 11), s = statsFor(k);
+  const monthStart = END_BAL - s.pl;
+  document.getElementById("mLbl").textContent = "This month · " + MONTHS[11] + " 2026";
+  const pl = document.getElementById("mPL"); pl.textContent = fmt(s.pl); pl.className = "big num " + cls(s.pl);
+  const pct = document.getElementById("mPct"); pct.textContent = fmt(s.pl / monthStart * 100) + "%"; pct.className = "pct " + cls(s.pl);
+  document.getElementById("mBar").style.width = (s.win*100).toFixed(0) + "%";
+  document.getElementById("mSub").textContent = `${s.profitDays} of ${s.days} days in profit · ${(s.win*100).toFixed(0)}% trades won`;
+
+  const t = dayPL(key(TODAY)), tn = (days[key(TODAY)]||[]).length;
+  const te = document.getElementById("tToday"); te.textContent = fmt(t, t !== 0); te.className = "v num " + cls(t);
+  document.getElementById("tTodayN").textContent = tn + " trades";
+  const since = END_BAL - START_BAL;
+  const se = document.getElementById("tSince"); se.textContent = fmt(since); se.className = "v num " + cls(since);
+  document.getElementById("tSinceN").textContent = "since " + INSTALL.getDate() + " " + MONTHS[INSTALL.getMonth()].slice(0,3);
+  let peak = -Infinity, dd = 0;
+  series.forEach(p => { peak = Math.max(peak, p.b); dd = Math.max(dd, (peak - p.b) / peak); });
+  const de = document.getElementById("tDD"); de.textContent = (dd*100).toFixed(2) + "%"; de.className = "v num " + (dd > 0.03 ? "down" : "flat");
+  document.getElementById("fBal").textContent = END_BAL.toFixed(2);
+  document.getElementById("fEq").textContent = END_BAL.toFixed(2);
+}
+
+function renderChart(range) {
+  const pts = series.slice(-range), W = 300, H = 110, P = 6;
+  const bs = pts.map(p => p.b), lo = Math.min(...bs), hi = Math.max(...bs), span = (hi - lo) || 1;
+  const x = i => P + i * (W - 2*P) / Math.max(1, pts.length - 1);
+  const y = b => P + (hi - b) / span * (H - 2*P);
+  const line = pts.map((p,i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.b).toFixed(1)).join(" ");
+  const area = line + ` L${x(pts.length-1).toFixed(1)} ${H} L${x(0).toFixed(1)} ${H} Z`;
+  const chg = pts[pts.length-1].b - pts[0].b;
+  const col = chg >= 0 ? "var(--up)" : "var(--down)";
+  const grid = [0.25,0.5,0.75].map(f => `<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="var(--line-soft)" stroke-width="1"/>`).join("");
+  const lx = x(pts.length-1), ly = y(pts[pts.length-1].b);
+  document.getElementById("chart").innerHTML = `
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd2e8" stop-opacity=".35"/><stop offset="1" stop-color="#4fd2e8" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${lx}" cy="${ly}" r="3.5" fill="${col}"/><circle cx="${lx}" cy="${ly}" r="7" fill="${col}" opacity=".2"/>`;
+  const d0 = pts[0].d;
+  document.getElementById("cStart").textContent = `${d0.getFullYear()}.${String(d0.getMonth()+1).padStart(2,"0")}.${String(d0.getDate()).padStart(2,"0")}`;
+  const ce = document.getElementById("cChg"); ce.textContent = fmt(chg); ce.className = "num " + cls(chg);
+}
+
+// ---------- calendar ----------
+let view = "month", cy = 2026, cm = 11;
+function renderCal() {
+  const title = document.getElementById("calTitle"), sumEl = document.getElementById("calSum"), body = document.getElementById("calBody");
+  if (view === "month") {
+    title.textContent = MONTHS[cm] + " " + cy;
+    const s = statsFor(monthDays(cy, cm));
+    sumEl.innerHTML = s.days
+      ? `<span class="num ${cls(s.pl)}">${fmt(s.pl)}</span> · ${s.profitDays} of ${s.days} days in profit · best day <span class="num up">${fmt(s.best)}</span> · worst day <span class="num down">${fmt(s.worst)}</span>`
+      : "No trades this month";
+    let h = ["MON","TUE","WED","THU","FRI"].map(d => `<div class="dow">${d}</div>`).join("") + `<div class="dow wk">WEEK</div>`;
+    const first = new Date(cy, cm, 1), last = new Date(cy, cm+1, 0);
+    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+    for (let w = new Date(start); w <= last; w.setDate(w.getDate()+7)) {
+      let wpl = 0, wn = 0, any = false;
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(w); d.setDate(w.getDate()+i);
+        if (d.getMonth() !== cm) { h += `<div class="day out"></div>`; continue; }
+        const k = key(d), t = days[k], isToday = k === key(TODAY), fut = d > TODAY;
+        let c = "day" + (isToday ? " today" : "") + (fut ? " future" : "");
+        let inner = `<span class="d">${d.getDate()}${isToday ? " · today" : ""}</span>`;
+        if (t) { const p = sum(t); wpl += p; wn += t.length; any = true;
+          c += p > 0 ? " win" : p < 0 ? " loss" : "";
+          inner += `<span class="p ${cls(p)}">${fmt(p)}</span><span class="t">${t.length} trade${t.length>1?"s":""}</span>`; }
+        h += `<div class="${c}">${inner}</div>`;
+      }
+      h += any ? `<div class="wkcell"><span class="p ${cls(wpl)}">${fmt(wpl)}</span><span class="t">${wn} trades</span></div>`
+               : `<div class="wkcell"><span class="t" style="display:block">–</span></div>`;
+    }
+    body.innerHTML = `<div class="grid">${h}</div>`;
+  } else if (view === "year") {
+    title.textContent = String(cy);
+    const ys = statsFor(Object.keys(days).filter(k => k.startsWith(cy + "-")));
+    sumEl.innerHTML = ys.days ? `<span class="num ${cls(ys.pl)}">${fmt(ys.pl)}</span> · ${ys.n} trades · ${(ys.win*100).toFixed(0)}% won` : "No trades this year";
+    body.innerHTML = `<div class="years">` + MONTHS.map((m, i) => {
+      const s = statsFor(monthDays(cy, i));
+      return `<button class="mtile" data-m="${i}"><span class="m">${m.slice(0,3).toUpperCase()}</span>` +
+        (s.days ? `<span class="p ${cls(s.pl)}">${fmt(s.pl)}</span><span class="t">${s.n} trades</span>` : `<span class="t">–</span>`) + `</button>`;
+    }).join("") + `</div>`;
+    body.querySelectorAll(".mtile").forEach(b => b.onclick = () => { cm = +b.dataset.m; setView("month"); });
+  } else {
+    title.textContent = MONTHS[cm] + " " + cy;
+    sumEl.textContent = "Selected month compared with all trades since install";
+    const a = statsFor(monthDays(cy, cm)), b = statsFor(Object.keys(days));
+    const row = (l, f) => `<tr><td>${l}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+    const pf = s => s.pf === Infinity ? "∞" : s.pf.toFixed(2);
+    body.innerHTML = `<div style="overflow-x:auto"><table class="stats"><thead><tr><th>Metric</th><th>${MONTHS[cm].slice(0,3)} ${cy}</th><th>All time</th></tr></thead><tbody>
+      ${row("Net profit", s => `<span class="${cls(s.pl)}">${fmt(s.pl)}</span>`)}
+      ${row("Trades", s => s.n)}
+      ${row("Win rate", s => (s.win*100).toFixed(1) + "%")}
+      ${row("Profit factor", pf)}
+      ${row("Avg win", s => `<span class="up">${fmt(s.avgW)}</span>`)}
+      ${row("Avg loss", s => `<span class="down">${fmt(s.avgL)}</span>`)}
+      ${row("Expectancy / trade", s => `<span class="${cls(s.exp)}">${fmt(s.exp)}</span>`)}
+      ${row("Best day", s => `<span class="up">${fmt(s.best)}</span>`)}
+      ${row("Worst day", s => `<span class="down">${fmt(s.worst)}</span>`)}
+      ${row("Days in profit", s => `${s.profitDays} / ${s.days}`)}
+    </tbody></table></div>`;
+  }
+}
+function setView(v) {
+  view = v;
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  renderCal();
+}
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
+document.getElementById("prev").onclick = () => { if (view === "year") cy--; else if (--cm < 0) { cm = 11; cy--; } renderCal(); };
+document.getElementById("next").onclick = () => { if (view === "year") cy++; else if (++cm > 11) { cm = 0; cy++; } renderCal(); };
+document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderChart(+b.dataset.r);
+});
+
+// font size
+let scale = 1;
+const setScale = s => { scale = Math.min(1.25, Math.max(0.85, s)); document.documentElement.style.setProperty("--scale", scale); };
+document.getElementById("szUp").onclick = () => setScale(scale + 0.05);
+document.getElementById("szDown").onclick = () => setScale(scale - 0.05);
+
+// server clock
+const tick = () => { const n = new Date(); document.getElementById("fClock").textContent = String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0"); };
+tick(); setInterval(tick, 15000);
+
+renderRail(); renderChart(90); renderCal();
+</script>
+
+</html>
